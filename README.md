@@ -57,6 +57,28 @@ El script `launcher.ps1` orquesta todo: arranca el servidor FastAPI en segundo p
 
 ## Instalación
 
+### Opción rápida — `setup.ps1` (recomendada)
+
+Tras clonar el repo y crear tu `.env`, ejecuta el instalador automático desde la raíz del proyecto:
+
+```powershell
+git clone git@github.com:jaizu23/NavegadorIA.git
+cd NavegadorIA
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+```
+
+`setup.ps1` hace todo de una pasada y es **idempotente** (puedes re-ejecutarlo sin miedo, en cualquier punto de la instalación):
+
+1. Instala las dependencias de Python (`uv sync`).
+2. Compila el userscript (`npm install` + `npm run build`).
+3. Crea `.env` a partir de `.env.example` si aún no existe (recuerda rellenar tu `GEMINI_API_KEY`).
+4. Crea el acceso directo **NavegadorIA** (menú Inicio + Escritorio) con el icono de Brave Beta.
+5. Intenta fijarlo a la barra de tareas.
+
+> **Nota sobre la barra de tareas:** Windows 10 (1903+) y Windows 11 bloquean el anclaje programático. El script lo intenta, pero si tu sistema lo rechaza te lo indicará para que lo ancles a mano (clic derecho sobre el acceso directo → *Anclar a la barra de tareas*).
+
+Después solo queda **instalar el userscript en Violentmonkey** (paso 3 de abajo). Si prefieres hacerlo todo manualmente, sigue los pasos detallados:
+
 ### 1. Clonar e instalar dependencias
 
 ```powershell
