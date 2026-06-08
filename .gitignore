@@ -1,0 +1,24 @@
+# Entornos virtuales
+venv/
+env/
+ENV/
+
+# Variables de entorno (¡CRÍTICO PARA NO FILTRAR LA API KEY!)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Empaquetadores y Node (Para Capa 1)
+node_modules/
+dist/
+build/
+*.user.js
+
+# Configuración local de Claude Code
+.claude/settings.local.json
