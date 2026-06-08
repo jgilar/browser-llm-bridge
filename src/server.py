@@ -144,8 +144,8 @@ async def route_action(websocket: WebSocket, action: str, content: str, instruct
 async def get_models():
     """Retorna los nombres de los modelos configurados en el .env."""
     return {
-        "primary": os.getenv("MODEL_NAME_PRIMARY", "gemini-1.5-flash"),
-        "secondary": os.getenv("MODEL_NAME_SECONDARY", "gemini-1.5-pro")
+        "primary": os.getenv("MODEL_NAME_PRIMARY", "gemini-3.5-flash"),
+        "secondary": os.getenv("MODEL_NAME_SECONDARY", "gemini-3.1-pro")
     }
 
 class AnalyzeRequest(BaseModel):

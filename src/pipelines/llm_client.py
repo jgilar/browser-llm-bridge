@@ -9,8 +9,8 @@ logger = logging.getLogger(__name__)
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-MODEL_NAME_PRIMARY = os.getenv("MODEL_NAME_PRIMARY", "gemini-3-flash-preview")
-MODEL_NAME_SECONDARY = os.getenv("MODEL_NAME_SECONDARY", "gemini-3.1-pro-preview")
+MODEL_NAME_PRIMARY = os.getenv("MODEL_NAME_PRIMARY", "gemini-3.5-flash")
+MODEL_NAME_SECONDARY = os.getenv("MODEL_NAME_SECONDARY", "gemini-3.1-pro")
 MODEL_NAME_FALLBACK = os.getenv("MODEL_NAME_FALLBACK", "llama-3.3-70b-versatile")
 TIMEOUT = float(os.getenv("GEMINI_TIMEOUT", "120"))
 BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
