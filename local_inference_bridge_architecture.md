@@ -1,6 +1,6 @@
 # Local Inference Bridge — Informe de Arquitectura e Implementación
 > Documento técnico para implementación con Claude Code en VS Code  
-> Perfil: Analista de Datos | Stack: Python + FastAPI + Violentmonkey + Ollama
+> Perfil: Analista de Datos | Stack: Python + FastAPI + Tampermonkey + Ollama
 
 ---
 
@@ -21,7 +21,7 @@ Este sistema implementa un **puente de inferencia local** entre el navegador y u
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  CAPA 1 — NAVEGADOR (Violentmonkey Userscript)                  │
+│  CAPA 1 — NAVEGADOR (Tampermonkey Userscript)                   │
 │                                                                 │
 │  ┌─────────────────────────────────────────────────────────┐   │
 │  │  1. Usuario selecciona texto en cualquier página web    │   │
@@ -93,7 +93,7 @@ local-inference-bridge/
 │   └── data_pipeline.py       # Lógica de procesamiento (extract_table, etc.)
 │
 ├── userscript/
-│   └── local_inference_bridge.user.js   # Script Violentmonkey
+│   └── local_inference_bridge.user.js   # Script Tampermonkey
 │
 └── tests/
     ├── test_websocket.py       # Tests del endpoint WS
@@ -146,7 +146,7 @@ app = FastAPI(title="Local Inference Bridge")
 
 # Orígenes permitidos: extensiones del navegador y localhost
 ALLOWED_ORIGINS = {
-    "null",                          # Violentmonkey en Chromium
+    "null",                          # Tampermonkey en Chromium
     "chrome-extension://",           # Prefijo extensiones Chrome
     "moz-extension://",              # Prefijo extensiones Firefox
 }
@@ -405,12 +405,12 @@ async def process_extract_table(content: str) -> str:
 
 ---
 
-## 6. USERSCRIPT COMPLETO (Violentmonkey)
+## 6. USERSCRIPT COMPLETO (Tampermonkey)
 
 ```javascript
 // ==UserScript==
 // @name        Local Inference Bridge
-// @namespace   Violentmonkey Scripts
+// @namespace   Tampermonkey Scripts
 // @match       *://*/*
 // @grant       none
 // @version     2.0
@@ -793,7 +793,7 @@ PASO 5 — Smoke test del backend
   └── wscat -c ws://localhost:8000/ws
 
 PASO 6 — userscript/local_inference_bridge.user.js
-  └── Instalar Violentmonkey → importar script → probar en una página de prueba
+  └── Instalar Tampermonkey (activar "Allow user scripts" en el navegador) → importar script → probar en una página de prueba
 
 PASO 7 — Tests automáticos
   └── Implementar y ejecutar tests/test_pipelines.py
@@ -809,7 +809,7 @@ PASO 8 — Ajuste del modelo
 | Error | Causa | Solución |
 |-------|-------|----------|
 | `RuntimeError: Event loop is closed` | Uso de `requests` síncrono en contexto async | Usar `httpx` async como se especifica |
-| `WebSocket closed 1008` | Origin header no reconocido | Verificar que Violentmonkey envía Origin correcto |
+| `WebSocket closed 1008` | Origin header no reconocido | Verificar que Tampermonkey envía Origin correcto |
 | `pd.errors.ParserError` | LLM generó CSV con markdown fences | El pipeline limpia ````` automáticamente |
 | `httpx.ConnectError` | Ollama no está corriendo | Ejecutar `ollama serve` antes del servidor |
 | UI no aparece | El WebSocket no está conectado | Verificar consola del navegador (F12) |
@@ -843,4 +843,4 @@ Para una segunda fase orientada al análisis de datos cuantitativo:
 ---
 
 *Documento generado para implementación con Claude Code en VS Code.*  
-*Stack: Python 3.11+ | FastAPI 0.111 | httpx 0.27 | pandas 2.2 | Ollama local*
+*Stack: Python 3.11+ | FastAPI 0.111 | 

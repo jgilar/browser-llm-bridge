@@ -66,7 +66,7 @@ if (Get-Command npm -ErrorAction SilentlyContinue) {
         & npm run build
         if ($LASTEXITCODE -eq 0) {
             Write-Host "[OK] Userscript generado en dist\local_inference_bridge.user.js" -ForegroundColor Green
-            Write-Host "     -> Recuerda instalarlo en Violentmonkey (ver README)." -ForegroundColor DarkGray
+            Write-Host "     -> Recuerda instalarlo en Tampermonkey (ver README)." -ForegroundColor DarkGray
         } else { Write-Warning "npm run build falló (código $LASTEXITCODE)." }
     } else { Write-Warning "npm install falló (código $LASTEXITCODE)." }
 } else {
@@ -103,8 +103,8 @@ $DesktopPath  = Join-Path ([Environment]::GetFolderPath("Desktop")) "$ShortcutNa
 
 $wsh = New-Object -ComObject WScript.Shell
 $lnk = $wsh.CreateShortcut($ShortcutPath)
-$lnk.TargetPath       = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
-$lnk.Arguments        = "-ExecutionPolicy Bypass -NoProfile -WindowStyle Hidden -File `"$LauncherPath`""
+$lnk.TargetPath       = "$env:SystemRoot\System32\wscript.exe"
+$lnk.Arguments        = "`"$ProjectDir\launcher.vbs`""
 $lnk.WorkingDirectory = $ProjectDir
 if ($IconLocation) { $lnk.IconLocation = $IconLocation }
 $lnk.Description      = "Lanza NavegadorIA (servidor local + Brave Beta)"
@@ -162,3 +162,4 @@ if (-not (Test-Path $EnvPath) -or (Select-String -Path $EnvPath -Pattern '^GEMIN
     Write-Host "Pendiente: edita .env y pon tu GEMINI_API_KEY." -ForegroundColor Yellow
 }
 Write-Host "Ya puedes lanzar NavegadorIA desde la barra de tareas / Escritorio." -ForegroundColor Green
+                                                                             

@@ -1,4 +1,4 @@
-# 1. Definición de Parámetros y Rutas
+# 1. Definicion de Parametros y Rutas
 param(
     [string]$Url = "" # Captura la URL enviada desde WSL
 )
@@ -10,7 +10,7 @@ $BravePath = "C:\Program Files\BraveSoftware\Brave-Browser-Beta\Application\brav
 Set-Location $ProjectDir
 $ServerProcess = Start-Process -FilePath "uv" -ArgumentList "run", "uvicorn", "src.server:app", "--port", "8000" -PassThru -WindowStyle Hidden
 
-# 3. Ensamblado de Argumentos para Contención Extrema
+# 3. Ensamblado de Argumentos para Contencion Extrema
 $braveArgs = @(
     "--disable-background-networking",
     "--disable-logging",
@@ -28,37 +28,36 @@ $braveArgs = @(
     "--js-flags=`"--max_old_space_size=512`""
 )
 
-# INYECCIÓN CRÍTICA: Si se pasa una URL, se añade al final de los argumentos
+# INYECCION CRITICA: Si se pasa una URL, se anade al final de los argumentos
 if ($Url) {
     $braveArgs += $Url
 }
 
-# 4. Lanzamiento Asíncrono del Navegador
+# 4. Lanzamiento Asincrono del Navegador
 $BraveProcess = Start-Process -FilePath $BravePath -ArgumentList $braveArgs -PassThru
 
-# 5. Intervención en el Planificador (Scheduler)
-# Tu afinidad 61440 mapea los núcleos 12, 13, 14 y 15 ($1111000000000000_2$)
-Start-Sleep -Milliseconds 500 
-try {
-    $BraveProcess.PriorityClass = [System.Diagnostics.ProcessPriorityClass]::BelowNormal
-    $BraveProcess.ProcessorAffinity = [intptr]61440 
-}
-catch {
-    Write-Warning "Fallo en inyección de prioridad/afinidad."
-}
+# 5. Intervencion en el Planificador (Scheduler)
+# Afinidad: los 4 ultimos nucleos logicos disponibles (equivale a 61440 = nucleos 12-15 en CPUs de 16 hilos)
+Start-Sleep -Milliseconds 500
 
-# 6. Bloqueo de Ejecución
-Write-Host "Navegador iniciado con URL: $Url. Esperando cierre..."
-$BraveProcess.WaitForExit()
+if ($BraveProcess.HasExited) {
+    Write-Warning "El proceso inicial de Brave se cerro al instante (Brave ya estaba abierto: handoff a la instancia existente). No se aplica prioridad/afinidad."
+} else {
+    try {
+        $n    = [Environment]::ProcessorCount
+        $take = [Math]::Min(4, $n)
+        $mask = [long]0
+        for ($i = $n - $take; $i -lt $n; $i++) { $mask = $mask -bor ([long]1 -shl $i) }
 
-# 7. Cleanup: Destruir el servidor FastAPI y cualquier proceso que haya secuestrado el puerto 8000
-Write-Host "Cerrando el servidor FastAPI..."
-Stop-Process -Id $ServerProcess.Id -Force -ErrorAction SilentlyContinue
-
-# Buscar de forma agresiva a uvicorn o cualquier proceso ocupando el puerto
-$portProc = Get-NetTCPConnection -LocalPort 8000 -ErrorAction SilentlyContinue
-if ($portProc) {
-    Stop-Process -Id $portProc.OwningProcess -Force -ErrorAction SilentlyContinue
+        $BraveProcess.PriorityClass     = [System.Diagnostics.ProcessPriorityClass]::BelowNormal
+        $BraveProcess.ProcessorAffinity = [intptr]$mask
+        Write-Host "Prioridad BelowNormal y afinidad aplicadas (mascara $mask, $n nucleos logicos detectados)."
+    }
+    catch {
+        Write-Warning "Fallo en inyeccion de prioridad/afinidad: $($_.Exception.Message)"
+    }
 }
 
-Write-Host "Entorno limpio. Saliendo."
+# 6. Bloqueo de Ejecucion
+if ($Url) { Write-Host "Navegador iniciado con URL: $Url. Esperando cierre..." }
+else    

@@ -12,7 +12,7 @@ Tres capas:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│ CAPA 1 — Navegador (Brave Beta + userscript Violentmonkey)  │
+│ CAPA 1 — Navegador (Brave Beta + userscript Tampermonkey)   │
 │   Seleccionas texto → Ctrl+Shift+X → eliges acción           │
 │   WebSocket ws://localhost:8000/ws                           │
 └───────────────────────────┬─────────────────────────────────┘
@@ -50,7 +50,8 @@ El script `launcher.ps1` orquesta todo: arranca el servidor FastAPI en segundo p
   `C:\Program Files\BraveSoftware\Brave-Browser-Beta\Application\brave.exe`
 - **[uv](https://docs.astral.sh/uv/)** (gestor de Python) — `winget install astral-sh.uv`
 - **[Node.js](https://nodejs.org/)** (solo para compilar el userscript una vez)
-- Extensión **[Violentmonkey](https://violentmonkey.github.io/)** en Brave Beta
+- Extensión **[Tampermonkey](https://www.tampermonkey.net/)** en Brave Beta
+  > Violentmonkey quedó descatalogada en navegadores Chromium al eliminarse el soporte de Manifest V2. Tampermonkey (Manifest V3) es el sustituto y requiere activar **"Permitir scripts de usuario"** (ver paso 3).
 - Una **API key gratuita de Gemini** → [Google AI Studio](https://aistudio.google.com/apikey)
 
 ---
@@ -77,7 +78,7 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 
 > **Nota sobre la barra de tareas:** Windows 10 (1903+) y Windows 11 bloquean el anclaje programático. El script lo intenta, pero si tu sistema lo rechaza te lo indicará para que lo ancles a mano (clic derecho sobre el acceso directo → *Anclar a la barra de tareas*).
 
-Después solo queda **instalar el userscript en Violentmonkey** (paso 3 de abajo). Si prefieres hacerlo todo manualmente, sigue los pasos detallados:
+Después solo queda **instalar el userscript en Tampermonkey** (paso 3 de abajo). Si prefieres hacerlo todo manualmente, sigue los pasos detallados:
 
 ### 1. Clonar e instalar dependencias
 
@@ -117,9 +118,12 @@ npm run build    # genera dist/local_inference_bridge.user.js
 ```
 
 Luego, en Brave Beta:
-1. Abre el panel de **Violentmonkey** → **Crear nuevo script** (o **Instalar desde archivo**).
-2. Pega el contenido de `dist/local_inference_bridge.user.js` y guarda.
-3. Confirma que Violentmonkey permita la conexión a `127.0.0.1` (la cabecera `@connect 127.0.0.1` ya viene incluida).
+1. Instala **[Tampermonkey](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo)** desde la Chrome Web Store.
+2. Ve a `brave://extensions` → tarjeta de Tampermonkey → **Detalles** → activa **"Permitir scripts de usuario"** (*Allow user scripts*). Si tu versión de Brave no muestra ese toggle, activa el **Modo desarrollador** (esquina superior derecha de `brave://extensions`). Sin esto, Tampermonkey **no inyecta ningún script** (requisito de Manifest V3).
+3. Reinicia Brave.
+4. Abre el panel de **Tampermonkey** → **Crear nuevo script** (o arrastra el `.user.js` a una pestaña).
+5. Pega el contenido de `dist/local_inference_bridge.user.js` y guarda.
+6. La primera vez que el script llame a `127.0.0.1:8000`, Tampermonkey puede pedir confirmación cross-origin → elige **"Siempre permitir"** (la cabecera `@connect 127.0.0.1` ya viene incluida).
 
 ### 4. Crear el acceso directo (lanzador con icono de Brave Beta)
 
@@ -134,8 +138,8 @@ $lnkPath = "$env:USERPROFILE\Desktop\NavegadorIA.lnk"
 
 $shell = New-Object -ComObject WScript.Shell
 $lnk = $shell.CreateShortcut($lnkPath)
-$lnk.TargetPath       = "powershell.exe"
-$lnk.Arguments        = "-ExecutionPolicy Bypass -NoProfile -WindowStyle Hidden -File `"$proj\launcher.ps1`""
+$lnk.TargetPath       = "$env:SystemRoot\System32\wscript.exe"
+$lnk.Arguments        = "`"$proj\launcher.vbs`""
 $lnk.WorkingDirectory = $proj
 $lnk.IconLocation     = "$brave,0"          # icono de Brave Beta
 # Alternativa si prefieres el .ico incluido en el repo:
@@ -150,7 +154,7 @@ Write-Host "✅ Acceso directo creado en: $lnkPath"
 1. Clic derecho en el Escritorio → **Nuevo → Acceso directo**.
 2. En *ubicación del elemento*, pega (ajusta la ruta del proyecto):
    ```
-   powershell.exe -ExecutionPolicy Bypass -NoProfile -WindowStyle Hidden -File "D:\Personal\Proyectos\NavegadorIA\launcher.ps1"
+   wscript.exe "D:\Personal\Proyectos\NavegadorIA\launcher.vbs"
    ```
 3. Nómbralo `NavegadorIA` y finaliza.
 4. Clic derecho sobre el acceso directo → **Propiedades** → **Cambiar icono…** → busca:
@@ -169,7 +173,7 @@ Write-Host "✅ Acceso directo creado en: $lnkPath"
    - `Esc` cierra el menú o el resultado.
 5. Al **cerrar Brave**, el servidor se apaga solo y se libera el puerto 8000.
 
-> ¿Cambiaste el userscript? Vuelve a ejecutar `npm run build` y recarga el script en Violentmonkey.
+> ¿Cambiaste el userscript? Vuelve a ejecutar `npm run build` y recarga el script en Tampermonkey.
 
 ---
 
@@ -198,16 +202,4 @@ Los *system prompts* de cada acción están centralizados en [`src/prompts.py`](
 | `MODEL_NAME_PRIMARY` | ❌ | `gemini-3.5-flash` | Modelo rápido (tier "primary") |
 | `MODEL_NAME_SECONDARY` | ❌ | `gemini-3.1-pro` | Modelo de mayor calidad (tier "secondary") |
 | `GROQ_API_KEY` | ❌ | — | Habilita el fallback a Groq si Gemini falla |
-| `MODEL_NAME_FALLBACK` | ❌ | `llama-3.3-70b-versatile` | Modelo de Groq para el fallback |
-| `GEMINI_TIMEOUT` | ❌ | `120` | Timeout por petición (segundos) |
-| `ALLOWED_ORIGINS` | ❌ | — | Lista de orígenes permitidos para el WebSocket (CSRF) |
-
----
-
-## Notas
-
-- La API key nunca llega al navegador: vive solo en el backend y se enmascara en los logs/errores.
-- `launcher.ps1` aplica a Brave prioridad `BelowNormal` y afinidad a los núcleos 12–15 (máscara `61440`). Ajusta `ProcessorAffinity` en el script si tu CPU tiene menos núcleos.
-- El hook `pre-commit` (`.githooks/pre-commit`) bloquea el uso de la librería síncrona `requests` para no bloquear el *event loop*: usa siempre `httpx`.
-</content>
-</invoke>
+| `MODEL_NAME_F
