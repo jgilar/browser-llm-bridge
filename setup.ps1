@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     Instalador de NavegadorIA: prepara dependencias, crea el acceso directo
-    (con icono de Brave Beta) y lo fija en la barra de tareas.
+    y lo fija en la barra de tareas.
 
 .NOTES
     Ejecútalo desde la raíz del proyecto:
@@ -25,23 +25,26 @@ if (-not (Test-Path $LauncherPath)) {
     exit 1
 }
 
-# Localizar Brave Beta (para usar su icono)
+# Comprobar que Brave Beta está instalado
 $BraveCandidates = @(
     "C:\Program Files\BraveSoftware\Brave-Browser-Beta\Application\brave.exe",
     "${env:LOCALAPPDATA}\BraveSoftware\Brave-Browser-Beta\Application\brave.exe"
 )
 $BravePath = $BraveCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
-
-$LocalIco = Join-Path $ProjectDir "Brave_logo.ico"
 if ($BravePath) {
-    $IconLocation = "$BravePath,0"
     Write-Host "[OK] Brave Beta encontrado: $BravePath" -ForegroundColor Green
-} elseif (Test-Path $LocalIco) {
+} else {
+    Write-Warning "Brave Beta no encontrado en las rutas habituales."
+}
+
+# Icono del acceso directo (opcional): guarda un archivo icon.ico en la raíz del proyecto y se usará.
+# El repositorio no incluye ninguno; sin él, el acceso directo se crea sin icono propio.
+$LocalIco = Join-Path $ProjectDir "icon.ico"
+if (Test-Path $LocalIco) {
     $IconLocation = $LocalIco
-    Write-Warning "Brave Beta no encontrado en las rutas habituales. Usando el icono incluido (Brave_logo.ico)."
+    Write-Host "[OK] Usando tu icono propio: $LocalIco" -ForegroundColor Green
 } else {
     $IconLocation = ""
-    Write-Warning "No se encontró Brave Beta ni Brave_logo.ico. El acceso directo no tendrá icono personalizado."
 }
 
 # ─────────────────────────────────────────────────────────────

@@ -1,217 +1,201 @@
 # NavegadorIA — Local Inference Bridge
 
-Puente entre tu navegador y la **API gratuita de Gemini**. Lanza un servidor local y abre Brave Beta; desde cualquier página web seleccionas texto, pulsas `Ctrl+Shift+X`, eliges una acción y el servidor reenvía tu petición a Gemini, devolviéndote la respuesta en streaming dentro de una ventana flotante sobre la propia página.
+[Español](README.es.md)
 
-Todo el tráfico de IA pasa por **tu** servidor local (`localhost:8000`): el navegador nunca habla directamente con Google, así que tu API key vive solo en el backend y nunca se expone al sitio web que estés visitando.
+A bridge between your browser and the **free Gemini API**. It starts a local server and opens Brave Beta; on any web page you select text, press `Ctrl+Shift+X`, pick an action, and the server forwards your request to Gemini and shows the answer in a floating window on top of the page.
+
+All AI traffic goes through **your** local server (`127.0.0.1:8000`): the browser never talks to Google directly, so your API key lives only in the backend and is never exposed to the site you are visiting.
 
 ---
 
-## ¿Cómo funciona?
+## How it works
 
-Tres capas:
+Three layers:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│ CAPA 1 — Navegador (Brave Beta + userscript Tampermonkey)   │
-│   Seleccionas texto → Ctrl+Shift+X → eliges acción           │
-│   WebSocket ws://localhost:8000/ws                           │
+│ LAYER 1 — Browser (Brave Beta + Tampermonkey userscript)    │
+│   Select text → Ctrl+Shift+X → pick an action               │
+│   HTTP POST http://127.0.0.1:8000/analyze                   │
 └───────────────────────────┬─────────────────────────────────┘
                             │
 ┌───────────────────────────▼─────────────────────────────────┐
-│ CAPA 2 — Backend (FastAPI + Python async, puerto 8000)      │
-│   Enruta la acción, aplica el system prompt y hace streaming │
+│ LAYER 2 — Backend (FastAPI + async Python, port 8000)       │
+│   Routes the action and applies its system prompt           │
 └───────────────────────────┬─────────────────────────────────┘
-                            │  httpx async (SSE)
+                            │  httpx (async)
 ┌───────────────────────────▼─────────────────────────────────┐
-│ CAPA 3 — Gemini API (gratis, Google AI Studio)              │
-│   Fallback automático a Groq si Gemini falla (opcional)     │
+│ LAYER 3 — Gemini API (free, Google AI Studio)               │
+│   Automatic fallback to Groq if Gemini fails (optional)     │
 └─────────────────────────────────────────────────────────────┘
 ```
 
-El script `launcher.ps1` orquesta todo: arranca el servidor FastAPI en segundo plano, abre Brave Beta (con flags de bajo consumo y afinidad de CPU), y al cerrar el navegador mata el servidor y libera el puerto 8000.
+`launcher.ps1` orchestrates everything: it starts the FastAPI server in the background, opens Brave Beta with flags that reduce its resource use, at lower priority and pinned to four CPU cores, and when you close the browser it stops the server and frees port 8000.
 
-### Acciones disponibles
+### Available actions
 
-| Acción | Qué hace |
-|--------|----------|
-| 📋 Resumir | Resumen técnico conservando datos numéricos |
-| 🔍 Explicar código | Explica la lógica y señala bugs/mejoras |
-| 📊 Extraer tabla (CSV) | Convierte el texto en un CSV limpio (validado con pandas) |
-| 🐼 Generar código pandas | Genera un script de carga/procesado |
-| 🔬 Detectar anomalías | Outliers, gaps temporales, inconsistencias |
-| 💬 Pregunta libre | Instrucción personalizada sobre el texto |
+The menu labels are in Spanish.
+
+| Action | What it does |
+|--------|--------------|
+| 📋 Resumir (summarise) | Technical summary that keeps the numerical data |
+| 🔍 Explicar código (explain code) | Explains the logic and points out bugs and improvements |
+| 📊 Extraer tabla (CSV) (extract table) | Turns the text into a clean CSV (validated with pandas) |
+| 🐼 Generar código pandas (generate pandas code) | Generates a loading and processing script |
+| 🔬 Detectar anomalías (detect anomalies) | Outliers, time gaps, inconsistencies |
+| 💬 Pregunta Libre (free question) | A custom instruction about the text |
 
 ---
 
-## Requisitos previos
+## Prerequisites
 
 - **Windows 10/11**
-- **[Brave Beta](https://brave.com/download-beta/)** instalado en la ruta por defecto:
+- **[Brave Beta](https://brave.com/download-beta/)** installed in the default path:
   `C:\Program Files\BraveSoftware\Brave-Browser-Beta\Application\brave.exe`
-- **[uv](https://docs.astral.sh/uv/)** (gestor de Python) — `winget install astral-sh.uv`
-- **[Node.js](https://nodejs.org/)** (solo para compilar el userscript una vez)
-- Extensión **[Tampermonkey](https://www.tampermonkey.net/)** en Brave Beta
-  > Violentmonkey quedó descatalogada en navegadores Chromium al eliminarse el soporte de Manifest V2. Tampermonkey (Manifest V3) es el sustituto y requiere activar **"Permitir scripts de usuario"** (ver paso 3).
-- Una **API key gratuita de Gemini** → [Google AI Studio](https://aistudio.google.com/apikey)
+- **[uv](https://docs.astral.sh/uv/)** (Python package manager): `winget install astral-sh.uv`
+- **[Node.js](https://nodejs.org/)** (only to build the userscript once)
+- The **[Tampermonkey](https://www.tampermonkey.net/)** extension in Brave Beta
+  > Violentmonkey was discontinued on Chromium browsers when Manifest V2 support was removed. Tampermonkey (Manifest V3) replaces it and requires enabling **"Allow user scripts"** (see step 3).
+- A **free Gemini API key** → [Google AI Studio](https://aistudio.google.com/apikey)
 
 ---
 
-## Instalación
+## Installation
 
-### Opción rápida — `setup.ps1` (recomendada)
+### Quick option — `setup.ps1` (recommended)
 
-Tras clonar el repo y crear tu `.env`, ejecuta el instalador automático desde la raíz del proyecto:
+After cloning the repo, run the installer from the project root:
 
 ```powershell
-git clone git@github.com:jaizu23/NavegadorIA.git
+git clone git@github.com:jgilar/NavegadorIA.git
 cd NavegadorIA
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-`setup.ps1` hace todo de una pasada y es **idempotente** (puedes re-ejecutarlo sin miedo, en cualquier punto de la instalación):
+`setup.ps1` does everything in one pass and is **idempotent** (you can safely re-run it at any point of the installation):
 
-1. Instala las dependencias de Python (`uv sync`).
-2. Compila el userscript (`npm install` + `npm run build`).
-3. Crea `.env` a partir de `.env.example` si aún no existe (recuerda rellenar tu `GEMINI_API_KEY`).
-4. Crea el acceso directo **NavegadorIA** (menú Inicio + Escritorio) con el icono de Brave Beta.
-5. Intenta fijarlo a la barra de tareas.
+1. Installs the Python dependencies (`uv sync`).
+2. Builds the userscript (`npm install` + `npm run build`).
+3. Creates `.env` from `.env.example` if it does not exist yet (remember to fill in your `GEMINI_API_KEY`).
+4. Creates the **NavegadorIA** shortcut (Start menu + Desktop). If you save an `icon.ico` in the project root, it uses it as the icon; otherwise the shortcut has no custom icon.
+5. Tries to pin it to the taskbar.
 
-> **Nota sobre la barra de tareas:** Windows 10 (1903+) y Windows 11 bloquean el anclaje programático. El script lo intenta, pero si tu sistema lo rechaza te lo indicará para que lo ancles a mano (clic derecho sobre el acceso directo → *Anclar a la barra de tareas*).
+> **Note on the taskbar:** Windows 10 (1903+) and Windows 11 block programmatic pinning. The script tries, and if your system refuses it tells you so that you can pin it by hand (right-click the shortcut → *Pin to taskbar*).
 
-Después solo queda **instalar el userscript en Tampermonkey** (paso 3 de abajo). Si prefieres hacerlo todo manualmente, sigue los pasos detallados:
+After that, you only need to **install the userscript in Tampermonkey** (step 3 below). If you prefer to do everything manually, follow the detailed steps:
 
-### 1. Clonar e instalar dependencias
+### 1. Clone and install dependencies
 
 ```powershell
-git clone git@github.com:jaizu23/NavegadorIA.git
+git clone git@github.com:jgilar/NavegadorIA.git
 cd NavegadorIA
-uv sync          # crea el entorno y descarga dependencias de Python
+uv sync          # creates the environment and downloads the Python dependencies
 ```
 
-### 2. Configurar la API key
+### 2. Configure the API key
 
-Crea un archivo `.env` en la raíz del proyecto:
+Copy `.env.example` to `.env` in the project root and fill in your key:
 
-```env
-# Obligatorio — tu clave de Google AI Studio (debe tener más de 20 caracteres)
-GEMINI_API_KEY=tu_clave_aqui
-
-# Modelos (opcional, estos son los valores por defecto)
-MODEL_NAME_PRIMARY=gemini-3.5-flash
-MODEL_NAME_SECONDARY=gemini-3.1-pro
-
-# Fallback opcional a Groq si Gemini falla
-GROQ_API_KEY=
-MODEL_NAME_FALLBACK=llama-3.3-70b-versatile
-
-# Tiempo máximo de espera por petición (segundos)
-GEMINI_TIMEOUT=120
+```powershell
+Copy-Item .env.example .env
 ```
 
-> El servidor hace *fail-fast*: si `GEMINI_API_KEY` falta o es demasiado corta, no arranca.
+Only `GEMINI_API_KEY` is required; the other variables have defaults (see [Environment variables](#environment-variables)).
 
-### 3. Compilar e instalar el userscript
+> The server *fails fast*: if `GEMINI_API_KEY` is missing or too short, it does not start.
+
+### 3. Build and install the userscript
 
 ```powershell
 npm install
-npm run build    # genera dist/local_inference_bridge.user.js
+npm run build    # generates dist/local_inference_bridge.user.js
 ```
 
-Luego, en Brave Beta:
-1. Instala **[Tampermonkey](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo)** desde la Chrome Web Store.
-2. Ve a `brave://extensions` → tarjeta de Tampermonkey → **Detalles** → activa **"Permitir scripts de usuario"** (*Allow user scripts*). Si tu versión de Brave no muestra ese toggle, activa el **Modo desarrollador** (esquina superior derecha de `brave://extensions`). Sin esto, Tampermonkey **no inyecta ningún script** (requisito de Manifest V3).
-3. Reinicia Brave.
-4. Abre el panel de **Tampermonkey** → **Crear nuevo script** (o arrastra el `.user.js` a una pestaña).
-5. Pega el contenido de `dist/local_inference_bridge.user.js` y guarda.
-6. La primera vez que el script llame a `127.0.0.1:8000`, Tampermonkey puede pedir confirmación cross-origin → elige **"Siempre permitir"** (la cabecera `@connect 127.0.0.1` ya viene incluida).
+Then, in Brave Beta:
+1. Install **[Tampermonkey](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo)** from the Chrome Web Store.
+2. Go to `brave://extensions` → Tampermonkey card → **Details** → enable **"Allow user scripts"**. If your Brave version does not show that toggle, enable **Developer mode** (top-right corner of `brave://extensions`). Without this, Tampermonkey **does not inject any script** (a Manifest V3 requirement).
+3. Restart Brave.
+4. Open the **Tampermonkey** dashboard → **Create a new script** (or drag the `.user.js` onto a tab).
+5. Paste the contents of `dist/local_inference_bridge.user.js` and save.
+6. The first time the script calls `127.0.0.1:8000`, Tampermonkey may ask for cross-origin confirmation → choose **"Always allow"** (the `@connect 127.0.0.1` header is already included).
 
-### 4. Crear el acceso directo (lanzador con icono de Brave Beta)
+### 4. Create the shortcut (launcher)
 
-Este es el punto de entrada cómodo: un acceso directo que ejecuta `launcher.ps1` y luce el icono de Brave Beta.
+This is the convenient entry point: a shortcut that runs `launcher.ps1`.
 
-**Opción A — Automática (recomendada).** Ejecuta esto una vez desde la raíz del proyecto en PowerShell; crea `NavegadorIA.lnk` en tu Escritorio:
+**Option A — Automatic (recommended).** Run `setup.ps1` from the project root. It creates the shortcut in the Start menu and on the Desktop, and it is safe to re-run:
 
 ```powershell
-$proj    = (Get-Location).Path
-$brave   = "C:\Program Files\BraveSoftware\Brave-Browser-Beta\Application\brave.exe"
-$lnkPath = "$env:USERPROFILE\Desktop\NavegadorIA.lnk"
-
-$shell = New-Object -ComObject WScript.Shell
-$lnk = $shell.CreateShortcut($lnkPath)
-$lnk.TargetPath       = "$env:SystemRoot\System32\wscript.exe"
-$lnk.Arguments        = "`"$proj\launcher.vbs`""
-$lnk.WorkingDirectory = $proj
-$lnk.IconLocation     = "$brave,0"          # icono de Brave Beta
-# Alternativa si prefieres el .ico incluido en el repo:
-# $lnk.IconLocation   = "$proj\Brave_logo.ico"
-$lnk.Description      = "Lanza NavegadorIA (servidor local + Brave Beta)"
-$lnk.Save()
-
-Write-Host "✅ Acceso directo creado en: $lnkPath"
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-**Opción B — Manual.**
-1. Clic derecho en el Escritorio → **Nuevo → Acceso directo**.
-2. En *ubicación del elemento*, pega (ajusta la ruta del proyecto):
+To give the shortcut your own icon, save an `icon.ico` in the project root before running it.
+
+**Option B — Manual.**
+1. Right-click the Desktop → **New → Shortcut**.
+2. In *location of the item*, paste (adjust the project path):
    ```
-   wscript.exe "D:\Personal\Proyectos\NavegadorIA\launcher.vbs"
+   wscript.exe "C:\path\to\NavegadorIA\launcher.vbs"
    ```
-3. Nómbralo `NavegadorIA` y finaliza.
-4. Clic derecho sobre el acceso directo → **Propiedades** → **Cambiar icono…** → busca:
-   `C:\Program Files\BraveSoftware\Brave-Browser-Beta\Application\brave.exe`
-   (o el `Brave_logo.ico` de este repo) → Aceptar.
+3. Name it `NavegadorIA` and finish.
+4. Optional, if you want your own icon: right-click the shortcut → **Properties** → **Change Icon…** → pick your `.ico` file → OK.
 
 ---
 
-## Uso
+## Usage
 
-1. Doble clic en el acceso directo **NavegadorIA**.
-   - Arranca el servidor FastAPI (oculto) y abre Brave Beta.
-2. Navega a cualquier página y **selecciona un fragmento de texto**.
-3. Pulsa `Ctrl+Shift+X` → aparece el menú de acciones.
-4. Elige una acción → la respuesta se transmite en tiempo real en la ventana flotante.
-   - `Esc` cierra el menú o el resultado.
-5. Al **cerrar Brave**, el servidor se apaga solo y se libera el puerto 8000.
+1. Double-click the **NavegadorIA** shortcut.
+   - It starts the FastAPI server (hidden) and opens Brave Beta.
+2. Go to any page and **select some text**.
+3. Press `Ctrl+Shift+X` → the action menu appears. It also lets you choose between the fast and the higher-quality model.
+4. Pick an action → the answer appears in the floating window.
+   - `Esc` closes the menu or the result.
+5. When you **close Brave**, the server shuts down by itself and port 8000 is freed.
 
-> ¿Cambiaste el userscript? Vuelve a ejecutar `npm run build` y recarga el script en Tampermonkey.
+> Changed the userscript? Run `npm run build` again and reload the script in Tampermonkey.
 
 ---
 
-## Desarrollo
+## Development
 
-Arrancar solo el backend (sin Brave) para probar la API:
+Start only the backend (without Brave) to test the API:
 
 ```powershell
 uv run uvicorn src.server:app --reload --port 8000
 ```
 
 - Swagger UI: <http://localhost:8000/docs>
-- WebSocket de streaming: `ws://localhost:8000/ws`
-- Endpoint REST sin streaming: `POST /analyze`
-- Modelos configurados: `GET /models`
+- Endpoint used by the userscript: `POST /analyze` (returns the whole answer at once)
+- Streaming WebSocket, not used by the userscript: `ws://localhost:8000/ws` (your origin must be in `ALLOWED_ORIGINS`)
+- Configured models: `GET /models`
 
-Los *system prompts* de cada acción están centralizados en [`src/prompts.py`](src/prompts.py); para añadir una acción nueva basta con registrar su prompt ahí y su botón en el userscript.
-
----
-
-## Variables de entorno
-
-| Variable | Obligatoria | Por defecto | Descripción |
-|----------|:-----------:|-------------|-------------|
-| `GEMINI_API_KEY` | ✅ | — | Clave de Google AI Studio (>20 caracteres) |
-| `MODEL_NAME_PRIMARY` | ❌ | `gemini-3.5-flash` | Modelo rápido (tier "primary") |
-| `MODEL_NAME_SECONDARY` | ❌ | `gemini-3.1-pro` | Modelo de mayor calidad (tier "secondary") |
-| `GROQ_API_KEY` | ❌ | — | Habilita el fallback a Groq si Gemini falla |
-| `MODEL_NAME_FALLBACK` | ❌ | `llama-3.3-70b-versatile` | Modelo de Groq para el fallback |
-| `GEMINI_TIMEOUT` | ❌ | `120` | Timeout por petición (segundos) |
-| `ALLOWED_ORIGINS` | ❌ | — | Lista de orígenes permitidos para el WebSocket (CSRF) |
+The *system prompts* for each action live in [`src/prompts.py`](src/prompts.py); to add a new action, register its prompt there and its button in the userscript.
 
 ---
 
-## Notas
+## Environment variables
 
-- La API key nunca llega al navegador: vive solo en el backend y se enmascara en los logs/errores.
-- `launcher.ps1` aplica a Brave prioridad `BelowNormal` y afinidad a los núcleos 12–15 (máscara `61440`). Ajusta `ProcessorAffinity` en el script si tu CPU tiene menos núcleos.
-- El hook `pre-commit` (`.githooks/pre-commit`) bloquea el uso de la librería síncrona `requests` para no bloquear el *event loop*: usa siempre `httpx`.
-</content>
-</invoke>
+| Variable | Required | Default | Description |
+|----------|:--------:|---------|-------------|
+| `GEMINI_API_KEY` | ✅ | — | Google AI Studio key (>20 characters) |
+| `MODEL_NAME_PRIMARY` | ❌ | `gemini-flash-latest` | Fast model ("primary" tier) |
+| `MODEL_NAME_SECONDARY` | ❌ | `gemini-pro-latest` | Higher-quality model ("secondary" tier) |
+| `GROQ_API_KEY` | ❌ | — | Enables the fallback to Groq if Gemini fails |
+| `MODEL_NAME_FALLBACK` | ❌ | `openai/gpt-oss-120b` | Groq model used for the fallback |
+| `GEMINI_TIMEOUT` | ❌ | `120` | Timeout per request (seconds) |
+| `ALLOWED_ORIGINS` | ❌ | — | Web origins allowed to call the server (HTTP and WebSocket), comma-separated. Empty means none; the userscript does not need it |
+
+---
+
+## Notes
+
+- The API key never reaches the browser: it lives only in the backend and is masked in logs and errors.
+- `launcher.ps1` gives Brave `BelowNormal` priority and pins it to the last four logical cores. The mask is computed from the cores detected (`61440`, cores 12–15, on a 16-thread CPU). If Brave was already open, neither is applied.
+- The server listens only on `127.0.0.1`, and web pages cannot call it: cross-origin HTTP requests fail the CORS check and WebSocket connections are refused unless the origin is listed in `ALLOWED_ORIGINS`. The userscript is not affected, because its requests come from the extension, not from the page.
+- The `pre-commit` hook (`.githooks/pre-commit`) blocks the synchronous `requests` library so as not to block the *event loop*: always use `httpx`.
+
+---
+
+## License
+
+MIT. See [LICENSE](LICENSE).

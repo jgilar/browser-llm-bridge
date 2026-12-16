@@ -22,3 +22,6 @@ build/
 
 # Configuración local de Claude Code
 .claude/settings.local.json
+
+# Icono personal
+icon.ico
