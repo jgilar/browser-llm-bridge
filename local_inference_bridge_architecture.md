@@ -843,4 +843,4 @@ Para una segunda fase orientada al análisis de datos cuantitativo:
 ---
 
 *Documento generado para implementación con Claude Code en VS Code.*  
-*Stack: Python 3.11+ | FastAPI 0.111 | 
+*Stack: Python 3.11+ | FastAPI 0.111 | httpx 0.27 | pandas 2.2 | Ollama local*

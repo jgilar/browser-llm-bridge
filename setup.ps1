@@ -162,4 +162,3 @@ if (-not (Test-Path $EnvPath) -or (Select-String -Path $EnvPath -Pattern '^GEMIN
     Write-Host "Pendiente: edita .env y pon tu GEMINI_API_KEY." -ForegroundColor Yellow
 }
 Write-Host "Ya puedes lanzar NavegadorIA desde la barra de tareas / Escritorio." -ForegroundColor Green
-                                                                             

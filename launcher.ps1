@@ -60,4 +60,24 @@ if ($BraveProcess.HasExited) {
 
 # 6. Bloqueo de Ejecucion
 if ($Url) { Write-Host "Navegador iniciado con URL: $Url. Esperando cierre..." }
-else    
+else      { Write-Host "Navegador iniciado. Esperando cierre..." }
+
+if (-not $BraveProcess.HasExited) { $BraveProcess.WaitForExit() }
+
+# Si hubo handoff (Brave ya estaba abierto), el proceso lanzado muere al instante:
+# esperamos a que se cierren TODAS las instancias de Brave Beta antes de apagar el servidor.
+while (Get-Process -Name "brave" -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $BravePath }) {
+    Start-Sleep -Seconds 2
+}
+
+# 7. Cleanup: Destruir el servidor FastAPI y cualquier proceso que haya secuestrado el puerto 8000
+Write-Host "Cerrando el servidor FastAPI..."
+Stop-Process -Id $ServerProcess.Id -Force -ErrorAction SilentlyContinue
+
+# Buscar de forma agresiva a uvicorn o cualquier proceso ocupando el puerto
+$portProc = Get-NetTCPConnection -LocalPort 8000 -ErrorAction SilentlyContinue
+if ($portProc) {
+    Stop-Process -Id $portProc.OwningProcess -Force -ErrorAction SilentlyContinue
+}
+
+Write-Host "Entorno limpio. Saliendo."

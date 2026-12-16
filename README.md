@@ -202,4 +202,16 @@ Los *system prompts* de cada acción están centralizados en [`src/prompts.py`](
 | `MODEL_NAME_PRIMARY` | ❌ | `gemini-3.5-flash` | Modelo rápido (tier "primary") |
 | `MODEL_NAME_SECONDARY` | ❌ | `gemini-3.1-pro` | Modelo de mayor calidad (tier "secondary") |
 | `GROQ_API_KEY` | ❌ | — | Habilita el fallback a Groq si Gemini falla |
-| `MODEL_NAME_F
+| `MODEL_NAME_FALLBACK` | ❌ | `llama-3.3-70b-versatile` | Modelo de Groq para el fallback |
+| `GEMINI_TIMEOUT` | ❌ | `120` | Timeout por petición (segundos) |
+| `ALLOWED_ORIGINS` | ❌ | — | Lista de orígenes permitidos para el WebSocket (CSRF) |
+
+---
+
+## Notas
+
+- La API key nunca llega al navegador: vive solo en el backend y se enmascara en los logs/errores.
+- `launcher.ps1` aplica a Brave prioridad `BelowNormal` y afinidad a los núcleos 12–15 (máscara `61440`). Ajusta `ProcessorAffinity` en el script si tu CPU tiene menos núcleos.
+- El hook `pre-commit` (`.githooks/pre-commit`) bloquea el uso de la librería síncrona `requests` para no bloquear el *event loop*: usa siempre `httpx`.
+</content>
+</invoke>

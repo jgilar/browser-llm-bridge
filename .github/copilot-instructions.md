@@ -18,4 +18,4 @@ These are the critical core rules for the Local Inference Bridge project. Always
 4. **LLM Output Handling**:
    - NEVER assume that JSON or CSV returned by the LLM is perfect or strictly formatted.
    - Always implement defensive string cleaning.
-   - Always strip markdown fences (e.g., ```jso
+   - Always strip markdown fences (e.g., ```json ... ``` or ```csv ... ```) before parsing LLM responses.
