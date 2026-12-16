@@ -30,26 +30,27 @@ if len(gemini_key) <= 20:
 
 app = FastAPI(title="Gemini Bridge")
 
+# Orígenes web permitidos (HTTP y WebSocket), leídos de .env. Vacío = ninguno.
+# El userscript no lo necesita: sus peticiones salen de la extensión, no de la página.
+# Ej: ALLOWED_ORIGINS=https://localhost:3000,http://127.0.0.1:5500
+ALLOWED_ORIGINS_STR = os.getenv("ALLOWED_ORIGINS", "")
+ALLOWED_ORIGINS = [orig.strip() for orig in ALLOWED_ORIGINS_STR.split(",") if orig.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Cargar orígenes permitidos obligatoriamente desde .env
-# Ej: ALLOWED_ORIGINS=https://localhost:3000,http://127.0.0.1:5500
-ALLOWED_ORIGINS_STR = os.getenv("ALLOWED_ORIGINS", "")
-ALLOWED_ORIGINS = [orig.strip() for orig in ALLOWED_ORIGINS_STR.split(",") if orig.strip()]
-
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
-    # 1. Validación estricta de origen (CSRF) - Anulado para testing
+    # 1. Validación estricta de origen (CSRF)
     origin = websocket.headers.get("origin")
-    # if origin not in ALLOWED_ORIGINS and "*" not in ALLOWED_ORIGINS:
-    #     await websocket.close(code=1008, reason="CSRF Origin Validation Failed")
-    #     return
+    if origin not in ALLOWED_ORIGINS and "*" not in ALLOWED_ORIGINS:
+        await websocket.close(code=1008, reason="CSRF Origin Validation Failed")
+        return
 
     await websocket.accept()
     print(f"[WS] Cliente conectado exitosamente desde {origin}")
@@ -144,8 +145,8 @@ async def route_action(websocket: WebSocket, action: str, content: str, instruct
 async def get_models():
     """Retorna los nombres de los modelos configurados en el .env."""
     return {
-        "primary": os.getenv("MODEL_NAME_PRIMARY", "gemini-3.5-flash"),
-        "secondary": os.getenv("MODEL_NAME_SECONDARY", "gemini-3.1-pro")
+        "primary": os.getenv("MODEL_NAME_PRIMARY", "gemini-flash-latest"),
+        "secondary": os.getenv("MODEL_NAME_SECONDARY", "gemini-pro-latest")
     }
 
 class AnalyzeRequest(BaseModel):
