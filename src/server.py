@@ -104,7 +104,7 @@ async def route_action(websocket: WebSocket, action: str, content: str, instruct
 
     if action == "extract_table":
         # Caso especial (Sin streaming) utilizando Pandas y determinismo
-        result_or_error_json = await process_extract_table(content)
+        result_or_error_json = await process_extract_table(content, model_tier)
         
         # Revisamos si lo que nos retornó la extracción fue un mensaje de Fallo Ruidoso JSON
         try:
@@ -165,7 +165,7 @@ async def analyze_endpoint(request: AnalyzeRequest):
     from prompts import SYSTEM_PROMPTS
 
     if action == "extract_table":
-        result_or_error_json = await process_extract_table(content)
+        result_or_error_json = await process_extract_table(content, model_tier)
         try:
             parsed = json.loads(result_or_error_json)
             if parsed.get("status") == "error":
