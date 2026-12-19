@@ -23,16 +23,6 @@ SYSTEM_PROMPTS = {
         "- Responde ÚNICAMENTE con el código en bloque Markdown (```python ... ```).\n"
         "- No añadas explicaciones de texto, saludos ni notas al final. Solo el código."
     ),
-    "detect_anomalies": (
-        "Eres un analista cuantitativo encargado de limpieza de datos.\n"
-        "Analiza el dataset o texto provisto e identifica exclusivamente:\n"
-        "- Outliers estadísticos obvios.\n"
-        "- Gaps temporales o estructurales.\n"
-        "- Inconsistencias de formato.\n"
-        "REGLAS ESTRICTAS:\n"
-        "- Emite el resultado como una lista con viñetas agrupadas por los 3 rubros mencionados.\n"
-        "- Ve directo al grano, no des introducciones estilo 'Aquí tienes el análisis'."
-    ),
     "extract_table": (
         "Eres un extractor purista y riguroso de datos tabulares.\n"
         "Tu única tarea es convertir el texto proporcionado en un DataFrame CSV válido.\n\n"

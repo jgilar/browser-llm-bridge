@@ -42,7 +42,6 @@ The menu labels are in Spanish.
 | 🔍 Explicar código (explain code) | Explains the logic and points out bugs and improvements |
 | 📊 Extraer tabla (CSV) (extract table) | Turns the text into a clean CSV (validated with pandas) |
 | 🐼 Generar código pandas (generate pandas code) | Generates a loading and processing script |
-| 🔬 Detectar anomalías (detect anomalies) | Outliers, time gaps, inconsistencies |
 | 💬 Pregunta Libre (free question) | A custom instruction about the text |
 
 ---

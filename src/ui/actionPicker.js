@@ -22,7 +22,6 @@ export function showActionPicker(selection) {
         { label: '🔍 Explicar código', value: 'explain_code' },
         { label: '📊 Extraer tabla (CSV)', value: 'extract_table' },
         { label: '🐼 Generar código pandas', value: 'generate_pandas' },
-        { label: '🔬 Detectar anomalías', value: 'detect_anomalies' },
         { label: '💬 Pregunta Libre', value: 'free_prompt' }
     ];
 

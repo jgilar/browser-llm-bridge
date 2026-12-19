@@ -40,7 +40,6 @@ El script `launcher.ps1` orquesta todo: arranca el servidor FastAPI en segundo p
 | 🔍 Explicar código | Explica la lógica y señala bugs/mejoras |
 | 📊 Extraer tabla (CSV) | Convierte el texto en un CSV limpio (validado con pandas) |
 | 🐼 Generar código pandas | Genera un script de carga/procesado |
-| 🔬 Detectar anomalías | Outliers, gaps temporales, inconsistencias |
 | 💬 Pregunta Libre | Instrucción personalizada sobre el texto |
 
 ---
