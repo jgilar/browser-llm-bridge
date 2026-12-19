@@ -1,4 +1,4 @@
-# NavegadorIA — Local Inference Bridge
+# Browser LLM Bridge
 
 [English](README.md)
 
@@ -65,8 +65,8 @@ El script `launcher.ps1` orquesta todo: arranca el servidor FastAPI en segundo p
 Tras clonar el repo, ejecuta el instalador automático desde la raíz del proyecto:
 
 ```powershell
-git clone git@github.com:jgilar/NavegadorIA.git
-cd NavegadorIA
+git clone https://github.com/jgilar/browser-llm-bridge.git
+cd browser-llm-bridge
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
@@ -75,7 +75,7 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 1. Instala las dependencias de Python (`uv sync`).
 2. Compila el userscript (`npm install` + `npm run build`).
 3. Crea `.env` a partir de `.env.example` si aún no existe (recuerda rellenar tu `GEMINI_API_KEY`).
-4. Crea el acceso directo **NavegadorIA** (menú Inicio + Escritorio). Si guardas un `icon.ico` en la raíz del proyecto, lo usa como icono; si no, el acceso directo queda sin icono propio.
+4. Crea el acceso directo **Browser LLM Bridge** (menú Inicio + Escritorio). Si guardas un `icon.ico` en la raíz del proyecto, lo usa como icono; si no, el acceso directo queda sin icono propio.
 5. Intenta fijarlo a la barra de tareas.
 
 > **Nota sobre la barra de tareas:** Windows 10 (1903+) y Windows 11 bloquean el anclaje programático. El script lo intenta, pero si tu sistema lo rechaza te lo indicará para que lo ancles a mano (clic derecho sobre el acceso directo → *Anclar a la barra de tareas*).
@@ -85,8 +85,8 @@ Después solo queda **instalar el userscript en Tampermonkey** (paso 3 de abajo)
 ### 1. Clonar e instalar dependencias
 
 ```powershell
-git clone git@github.com:jgilar/NavegadorIA.git
-cd NavegadorIA
+git clone https://github.com/jgilar/browser-llm-bridge.git
+cd browser-llm-bridge
 uv sync          # crea el entorno y descarga dependencias de Python
 ```
 
@@ -106,7 +106,7 @@ Solo `GEMINI_API_KEY` es obligatoria; las demás variables tienen valores por de
 
 ```powershell
 npm install
-npm run build    # genera dist/local_inference_bridge.user.js
+npm run build    # genera dist/browser_llm_bridge.user.js
 ```
 
 Luego, en Brave Beta:
@@ -114,7 +114,7 @@ Luego, en Brave Beta:
 2. Ve a `brave://extensions` → tarjeta de Tampermonkey → **Detalles** → activa **"Permitir scripts de usuario"** (*Allow user scripts*). Si tu versión de Brave no muestra ese toggle, activa el **Modo desarrollador** (esquina superior derecha de `brave://extensions`). Sin esto, Tampermonkey **no inyecta ningún script** (requisito de Manifest V3).
 3. Reinicia Brave.
 4. Abre el panel de **Tampermonkey** → **Crear nuevo script** (o arrastra el `.user.js` a una pestaña).
-5. Pega el contenido de `dist/local_inference_bridge.user.js` y guarda.
+5. Pega el contenido de `dist/browser_llm_bridge.user.js` y guarda.
 6. La primera vez que el script llame a `127.0.0.1:8000`, Tampermonkey puede pedir confirmación cross-origin → elige **"Siempre permitir"** (la cabecera `@connect 127.0.0.1` ya viene incluida).
 
 ### 4. Crear el acceso directo (lanzador)
@@ -133,16 +133,16 @@ Si quieres un icono propio, guarda un `icon.ico` en la raíz del proyecto antes 
 1. Clic derecho en el Escritorio → **Nuevo → Acceso directo**.
 2. En *ubicación del elemento*, pega (ajusta la ruta del proyecto):
    ```
-   wscript.exe "C:\ruta\a\NavegadorIA\launcher.vbs"
+   wscript.exe "C:\ruta\a\browser-llm-bridge\launcher.vbs"
    ```
-3. Nómbralo `NavegadorIA` y finaliza.
+3. Nómbralo `Browser LLM Bridge` y finaliza.
 4. Opcional, si quieres un icono propio: clic derecho sobre el acceso directo → **Propiedades** → **Cambiar icono…** → elige tu archivo `.ico` → Aceptar.
 
 ---
 
 ## Uso
 
-1. Doble clic en el acceso directo **NavegadorIA**.
+1. Doble clic en el acceso directo **Browser LLM Bridge**.
    - Arranca el servidor FastAPI (oculto) y abre Brave Beta.
 2. Navega a cualquier página y **selecciona un fragmento de texto**.
 3. Pulsa `Ctrl+Shift+X` → aparece el menú de acciones. También permite elegir entre el modelo rápido y el de mayor calidad.

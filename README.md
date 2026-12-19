@@ -1,4 +1,4 @@
-# NavegadorIA — Local Inference Bridge
+# Browser LLM Bridge
 
 [Español](README.es.md)
 
@@ -67,8 +67,8 @@ The menu labels are in Spanish.
 After cloning the repo, run the installer from the project root:
 
 ```powershell
-git clone git@github.com:jgilar/NavegadorIA.git
-cd NavegadorIA
+git clone https://github.com/jgilar/browser-llm-bridge.git
+cd browser-llm-bridge
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
@@ -77,7 +77,7 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1
 1. Installs the Python dependencies (`uv sync`).
 2. Builds the userscript (`npm install` + `npm run build`).
 3. Creates `.env` from `.env.example` if it does not exist yet (remember to fill in your `GEMINI_API_KEY`).
-4. Creates the **NavegadorIA** shortcut (Start menu + Desktop). If you save an `icon.ico` in the project root, it uses it as the icon; otherwise the shortcut has no custom icon.
+4. Creates the **Browser LLM Bridge** shortcut (Start menu + Desktop). If you save an `icon.ico` in the project root, it uses it as the icon; otherwise the shortcut has no custom icon.
 5. Tries to pin it to the taskbar.
 
 > **Note on the taskbar:** Windows 10 (1903+) and Windows 11 block programmatic pinning. The script tries, and if your system refuses it tells you so that you can pin it by hand (right-click the shortcut → *Pin to taskbar*).
@@ -87,8 +87,8 @@ After that, you only need to **install the userscript in Tampermonkey** (step 3 
 ### 1. Clone and install dependencies
 
 ```powershell
-git clone git@github.com:jgilar/NavegadorIA.git
-cd NavegadorIA
+git clone https://github.com/jgilar/browser-llm-bridge.git
+cd browser-llm-bridge
 uv sync          # creates the environment and downloads the Python dependencies
 ```
 
@@ -108,7 +108,7 @@ Only `GEMINI_API_KEY` is required; the other variables have defaults (see [Envir
 
 ```powershell
 npm install
-npm run build    # generates dist/local_inference_bridge.user.js
+npm run build    # generates dist/browser_llm_bridge.user.js
 ```
 
 Then, in Brave Beta:
@@ -116,7 +116,7 @@ Then, in Brave Beta:
 2. Go to `brave://extensions` → Tampermonkey card → **Details** → enable **"Allow user scripts"**. If your Brave version does not show that toggle, enable **Developer mode** (top-right corner of `brave://extensions`). Without this, Tampermonkey **does not inject any script** (a Manifest V3 requirement).
 3. Restart Brave.
 4. Open the **Tampermonkey** dashboard → **Create a new script** (or drag the `.user.js` onto a tab).
-5. Paste the contents of `dist/local_inference_bridge.user.js` and save.
+5. Paste the contents of `dist/browser_llm_bridge.user.js` and save.
 6. The first time the script calls `127.0.0.1:8000`, Tampermonkey may ask for cross-origin confirmation → choose **"Always allow"** (the `@connect 127.0.0.1` header is already included).
 
 ### 4. Create the shortcut (launcher)
@@ -135,16 +135,16 @@ To give the shortcut your own icon, save an `icon.ico` in the project root befor
 1. Right-click the Desktop → **New → Shortcut**.
 2. In *location of the item*, paste (adjust the project path):
    ```
-   wscript.exe "C:\path\to\NavegadorIA\launcher.vbs"
+   wscript.exe "C:\path\to\browser-llm-bridge\launcher.vbs"
    ```
-3. Name it `NavegadorIA` and finish.
+3. Name it `Browser LLM Bridge` and finish.
 4. Optional, if you want your own icon: right-click the shortcut → **Properties** → **Change Icon…** → pick your `.ico` file → OK.
 
 ---
 
 ## Usage
 
-1. Double-click the **NavegadorIA** shortcut.
+1. Double-click the **Browser LLM Bridge** shortcut.
    - It starts the FastAPI server (hidden) and opens Brave Beta.
 2. Go to any page and **select some text**.
 3. Press `Ctrl+Shift+X` → the action menu appears. It also lets you choose between the fast and the higher-quality model.

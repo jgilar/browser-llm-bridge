@@ -28,7 +28,7 @@ if len(gemini_key) <= 20:
     print("Por favor, obtén tu clave de Google AI Studio y configúrala (debe ser > 20 caracteres).")
     sys.exit(1)
 
-app = FastAPI(title="Gemini Bridge")
+app = FastAPI(title="Browser LLM Bridge")
 
 # Orígenes web permitidos (HTTP y WebSocket), leídos de .env. Vacío = ninguno.
 # El userscript no lo necesita: sus peticiones salen de la extensión, no de la página.

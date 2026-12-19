@@ -1,5 +1,5 @@
 def main():
-    print("Hello from navegadoria!")
+    print("Hello from browser-llm-bridge!")
 
 
 if __name__ == "__main__":

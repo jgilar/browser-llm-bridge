@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Instalador de NavegadorIA: prepara dependencias, crea el acceso directo
+    Instalador de Browser LLM Bridge: prepara dependencias, crea el acceso directo
     y lo fija en la barra de tareas.
 
 .NOTES
@@ -11,10 +11,10 @@
 $ErrorActionPreference = "Stop"
 
 $ProjectDir = $PSScriptRoot
-$ShortcutName = "NavegadorIA"
+$ShortcutName = "Browser LLM Bridge"
 $LauncherPath = Join-Path $ProjectDir "launcher.ps1"
 
-Write-Host "=== Instalador de NavegadorIA ===" -ForegroundColor Cyan
+Write-Host "=== Instalador de Browser LLM Bridge ===" -ForegroundColor Cyan
 Write-Host "Proyecto: $ProjectDir`n"
 
 # ─────────────────────────────────────────────────────────────
@@ -68,7 +68,7 @@ if (Get-Command npm -ErrorAction SilentlyContinue) {
     if ($LASTEXITCODE -eq 0) {
         & npm run build
         if ($LASTEXITCODE -eq 0) {
-            Write-Host "[OK] Userscript generado en dist\local_inference_bridge.user.js" -ForegroundColor Green
+            Write-Host "[OK] Userscript generado en dist\browser_llm_bridge.user.js" -ForegroundColor Green
             Write-Host "     -> Recuerda instalarlo en Tampermonkey (ver README)." -ForegroundColor DarkGray
         } else { Write-Warning "npm run build falló (código $LASTEXITCODE)." }
     } else { Write-Warning "npm install falló (código $LASTEXITCODE)." }
@@ -110,7 +110,7 @@ $lnk.TargetPath       = "$env:SystemRoot\System32\wscript.exe"
 $lnk.Arguments        = "`"$ProjectDir\launcher.vbs`""
 $lnk.WorkingDirectory = $ProjectDir
 if ($IconLocation) { $lnk.IconLocation = $IconLocation }
-$lnk.Description      = "Lanza NavegadorIA (servidor local + Brave Beta)"
+$lnk.Description      = "Lanza Browser LLM Bridge (servidor local + Brave Beta)"
 $lnk.Save()
 Write-Host "[OK] Acceso directo creado: $ShortcutPath" -ForegroundColor Green
 
@@ -164,4 +164,4 @@ Write-Host "`n=== Instalacion completada ===" -ForegroundColor Cyan
 if (-not (Test-Path $EnvPath) -or (Select-String -Path $EnvPath -Pattern '^GEMINI_API_KEY=\s*$' -Quiet)) {
     Write-Host "Pendiente: edita .env y pon tu GEMINI_API_KEY." -ForegroundColor Yellow
 }
-Write-Host "Ya puedes lanzar NavegadorIA desde la barra de tareas / Escritorio." -ForegroundColor Green
+Write-Host "Ya puedes lanzar Browser LLM Bridge desde la barra de tareas / Escritorio." -ForegroundColor Green

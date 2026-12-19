@@ -1,5 +1,5 @@
 [project]
-name = "navegadoria"
+name = "browser-llm-bridge"
 version = "0.1.0"
 description = "Local bridge between the browser and an LLM API (FastAPI backend and a Tampermonkey userscript)"
 readme = "README.md"

@@ -1,4 +1,4 @@
-# Local Inference Bridge — Informe de Arquitectura e Implementación
+# Browser LLM Bridge — Informe de Arquitectura e Implementación
 > Documento técnico para implementación con Claude Code en VS Code  
 > Perfil: Analista de Datos | Stack: Python + FastAPI + Tampermonkey + Ollama
 
@@ -81,7 +81,7 @@ Este sistema implementa un **puente de inferencia local** entre el navegador y u
 ## 3. ESTRUCTURA DE ARCHIVOS DEL PROYECTO
 
 ```
-local-inference-bridge/
+browser-llm-bridge/
 │
 ├── server.py                  # Backend FastAPI principal
 ├── requirements.txt           # Dependencias Python
@@ -93,7 +93,7 @@ local-inference-bridge/
 │   └── data_pipeline.py       # Lógica de procesamiento (extract_table, etc.)
 │
 ├── userscript/
-│   └── local_inference_bridge.user.js   # Script Tampermonkey
+│   └── browser_llm_bridge.user.js   # Script Tampermonkey
 │
 └── tests/
     ├── test_websocket.py       # Tests del endpoint WS
@@ -119,7 +119,7 @@ python-dotenv==1.0.1
 
 ### Instalación
 ```bash
-mkdir local-inference-bridge && cd local-inference-bridge
+mkdir browser-llm-bridge && cd browser-llm-bridge
 python -m venv venv
 source venv/bin/activate         # Windows: venv\Scripts\activate
 pip install -r requirements.txt
@@ -142,7 +142,7 @@ from pipelines.data_pipeline import process_extract_table
 
 load_dotenv()
 
-app = FastAPI(title="Local Inference Bridge")
+app = FastAPI(title="Browser LLM Bridge")
 
 # Orígenes permitidos: extensiones del navegador y localhost
 ALLOWED_ORIGINS = {
@@ -409,7 +409,7 @@ async def process_extract_table(content: str) -> str:
 
 ```javascript
 // ==UserScript==
-// @name        Local Inference Bridge
+// @name        Browser LLM Bridge
 // @namespace   Tampermonkey Scripts
 // @match       *://*/*
 // @grant       none
@@ -480,7 +480,7 @@ async def process_extract_table(content: str) -> str:
         });
 
         const title = document.createElement('div');
-        title.textContent = '🤖 Local Inference Bridge';
+        title.textContent = '🤖 Browser LLM Bridge';
         applyStyles(title, { marginBottom: '10px', fontWeight: 'bold', color: '#569cd6' });
         picker.appendChild(title);
 
@@ -792,7 +792,7 @@ PASO 5 — Smoke test del backend
   └── Usar un cliente WebSocket simple (wscat o script Python) para verificar
   └── wscat -c ws://localhost:8000/ws
 
-PASO 6 — userscript/local_inference_bridge.user.js
+PASO 6 — userscript/browser_llm_bridge.user.js
   └── Instalar Tampermonkey (activar "Allow user scripts" en el navegador) → importar script → probar en una página de prueba
 
 PASO 7 — Tests automáticos

@@ -1,4 +1,4 @@
-# Centralized System Prompts para NavegadorIA
+# Centralized System Prompts para Browser LLM Bridge
 
 SYSTEM_PROMPTS = {
     "summarize": (

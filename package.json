@@ -1,7 +1,7 @@
 {
-  "name": "local-inference-bridge-ui",
+  "name": "browser-llm-bridge-ui",
   "version": "2.0.0",
-  "description": "Userscript modular para Local Inference Bridge",
+  "description": "Userscript modular para Browser LLM Bridge",
   "type": "module",
   "scripts": {
     "build": "node esbuild.config.js"

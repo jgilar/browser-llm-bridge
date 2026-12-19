@@ -1,6 +1,6 @@
-# Local Inference Bridge - Project Rules
+# Browser LLM Bridge - Project Rules
 
-These are the critical core rules for the Local Inference Bridge project. Always adhere strictly to these constraints:
+These are the critical core rules for the Browser LLM Bridge project. Always adhere strictly to these constraints:
 
 1. **Network Code**:
    - All network code MUST use asynchronous `httpx`.

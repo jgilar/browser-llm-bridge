@@ -1,7 +1,7 @@
 import { closeUI } from './websocketClient.js';
 import { showActionPicker } from './actionPicker.js';
 
-console.log('[Bridge] 🚀 Local Inference Bridge (Capa 1) INYECTADO CORRECTAMENTE en:', window.location.href);
+console.log('[Bridge] 🚀 Browser LLM Bridge (Capa 1) INYECTADO CORRECTAMENTE en:', window.location.href);
 
 // Listener global de teclado
 window.addEventListener('keydown', (e) => {

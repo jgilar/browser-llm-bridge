@@ -1,6 +1,6 @@
 /**
  * actionPicker.js - Capa 1 (Frontend UserScript)
- * Maneja la UI flotante para seleccionar acciones de Local Inference Bridge.
+ * Maneja la UI flotante para seleccionar acciones de Browser LLM Bridge.
  * STRCITLY Vanilla JS (ES6+) con aislamiento en Shadow DOM.
  */
 
@@ -59,7 +59,7 @@ export function showActionPicker(selection) {
 
         const title = document.createElement('div');
         title.className = 'title';
-        title.textContent = '🤖 Gemini Bridge';
+        title.textContent = '🤖 Browser LLM Bridge';
         container.appendChild(title);
         
         // Función auxiliar para poblar el select evitando innerHTML (TrustedHTML issues)
